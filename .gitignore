@@ -28,3 +28,5 @@ secrets.toml
 
 # Optional large local artifacts (uncomment if you track models via Git LFS or releases)
 # *.joblib
+private_backup/
+.venv/
