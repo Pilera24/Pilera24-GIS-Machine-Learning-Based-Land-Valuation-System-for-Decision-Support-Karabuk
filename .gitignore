@@ -1,0 +1,30 @@
+# Python / Anaconda / IDE
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.conda/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log
+
+# Raw & private exports (keep Listing_ID / Listing_URL in private appendix only)
+raw_listings/
+*raw*.csv
+*listings*.csv
+*with_ids*.csv
+*private*.csv
+*urls*.csv
+secrets.toml
+.streamlit/secrets.toml
+
+# Optional large local artifacts (uncomment if you track models via Git LFS or releases)
+# *.joblib
