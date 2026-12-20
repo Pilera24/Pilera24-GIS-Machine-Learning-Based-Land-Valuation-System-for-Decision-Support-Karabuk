@@ -42,19 +42,15 @@ Spatial clustering of land unit prices (`TL/m²`) was evaluated prior to regress
 
 ## Model Comparison (Spatial Block CV)
 
-Three tree-based ensemble models were evaluated using **Spatial Block Cross-Validation**:
+Three tree-based models were evaluated using **Spatial Block Cross-Validation** on the Karabük dataset:
 
 | Model | Spatial CV RMSE (`TL/m²`) | Spatial CV R² | Status |
 | :--- | :---: | :---: | :--- |
 | **RandomForest** | **7815.86** | **0.0834** | **Selected (`best_model.joblib`)** |
-| **XGBoost** | — | — | Evaluated (outperformed by RandomForest) |
-| **LightGBM** | — | — | Evaluated (outperformed by RandomForest) |
+| **XGBoost** | 7838.88 | 0.0780 | Evaluated (close runner-up) |
+| **LightGBM** | 8569.58 | -0.1019 | Evaluated (underperformed in spatial CV) |
 
-*(Replace the `—` cells if you want to include the exact XGBoost and LightGBM RMSE/R² values from your Colab notebook.)*
-
-- **Explainability:** Feature contributions for the selected **RandomForest** pipeline are visualized via `shap_summary_best_model.png` inside the application.
-
----
+- **Explainability:** Feature contributions for the selected **RandomForest** model are provided via `shap_summary_best_model.png` inside the Streamlit application.
 
 ## Web Application Features
 
