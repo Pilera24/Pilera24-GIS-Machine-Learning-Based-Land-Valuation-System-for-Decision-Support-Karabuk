@@ -183,12 +183,12 @@ with tab3:
 with tab4:
     st.subheader("SHAP Interpretability & Data Update")
     if os.path.exists(SHAP_PATH):
-        st.image(SHAP_PATH, caption="SHAP Summary - Best Model (RandomForest)", use_container_width=True)
+        st.image(SHAP_PATH, caption="SHAP Summary - Best Model (XGBoost)", use_container_width=True)
 
     uploaded = st.file_uploader("Upload a new CSV (column & coordinate validation)", type=["csv"])
     if uploaded is not None:
         new_df = pd.read_csv(uploaded)
-        missing_cols = [c for c in (num_cols + cat_cols + ["Price_per_m2"]) if c not in new_df.columns]
+        missing_cols = [c for c in (num_cols + cat_cols + ["unit_tl_m2"]) if c not in new_df.columns]
         if missing_cols:
             st.error(f"Missing columns: {missing_cols}")
         else:
