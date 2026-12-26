@@ -1,5 +1,6 @@
 import os
 import joblib
+from xgboost import XGBRegressor
 import numpy as np
 import pandas as pd
 import folium
@@ -20,7 +21,7 @@ st.info(
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_PATH = os.path.join(BASE_DIR, "regression_dataset_34.csv")
+DATA_PATH = os.path.join(BASE_DIR, "regression_dataset_347_enriched.csv")
 MODEL_PATH = os.path.join(BASE_DIR, "best_model.joblib")
 SHAP_PATH = os.path.join(BASE_DIR, "shap_summary_best_model.png")
 
@@ -30,12 +31,36 @@ def load_data(path):
     return pd.read_csv(path, dtype={"Listing_ID": str})
 
 
+class _SplitPipeline:
+    def __init__(self, preprocessor, model):
+        self.preprocessor = preprocessor
+        self.model = model
+
+    def predict(self, X):
+        X_proc = self.preprocessor.transform(X)
+        return self.model.predict(X_proc)
+
+
 @st.cache_resource
 def load_model(path):
+    prep_path = os.path.join(BASE_DIR, "preprocessor.joblib")
+    ubj_path = os.path.join(BASE_DIR, "xgb_model.ubj")
+    meta_path = os.path.join(BASE_DIR, "model_meta.joblib")
+    if os.path.exists(prep_path) and os.path.exists(ubj_path) and os.path.exists(meta_path):
+        prep = joblib.load(prep_path)
+        meta = joblib.load(meta_path)
+        model = XGBRegressor()
+        model.load_model(ubj_path)
+        return {
+            "pipeline": _SplitPipeline(prep, model),
+            "num_cols": meta["num_cols"],
+            "cat_cols": meta["cat_cols"],
+        }
     return joblib.load(path)
 
 
-if not (os.path.exists(DATA_PATH) and os.path.exists(MODEL_PATH)):
+has_split = all(os.path.exists(os.path.join(BASE_DIR, n)) for n in ("preprocessor.joblib", "xgb_model.ubj", "model_meta.joblib"))
+if not (os.path.exists(DATA_PATH) and (has_split or os.path.exists(MODEL_PATH))):
     st.error(
         "Required files not found. Make sure regression_dataset_34.csv and "
         "best_model.joblib are in the same folder as app.py."
@@ -64,13 +89,14 @@ tab1, tab2, tab3, tab4 = st.tabs([
 
 with tab1:
     col_f1, col_f2 = st.columns(2)
-    land_types = ["All"] + sorted(df["Land_Use_Status"].dropna().unique().tolist())
+    land_col = next((c for c in ("Land_Use_Clean", "Land_Use_Status", "land_use_status", "Zoning_Status") if c in df.columns), None)
+    land_types = ["All"] + (sorted(df[land_col].dropna().astype(str).unique().tolist()) if land_col else [])
     sel_land = col_f1.selectbox("Land Use / Zoning Status", land_types)
     max_budget = col_f2.number_input("Max Budget (TL, optional)", min_value=0, value=0, step=500000)
 
     view_df = df.copy()
     if sel_land != "All":
-        view_df = view_df[view_df["Land_Use_Status"] == sel_land]
+        view_df = view_df[view_df["Land_Use_Clean"] == sel_land]
     if max_budget > 0 and "Price_TL" in view_df.columns:
         view_df = view_df[view_df["Price_TL"].fillna(0) <= max_budget]
 
